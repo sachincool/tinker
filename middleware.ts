@@ -24,6 +24,7 @@ export function middleware(request: NextRequest) {
   if (hostname === 'www.harshit.cloud') {
     const url = request.nextUrl.clone();
     url.host = 'harshit.cloud';
+    url.port = ''; // self-hosted: nextUrl carries the container port (3000)
     return NextResponse.redirect(url, 301);
   }
 
@@ -34,6 +35,7 @@ export function middleware(request: NextRequest) {
     
     // Construct the redirect URL
     url.host = 'harshit.cloud';
+    url.port = ''; // self-hosted: nextUrl carries the container port (3000)
     url.pathname = pathname === '/' ? '/blog' : `/blog${pathname}`;
     
     return NextResponse.redirect(url, 301);
