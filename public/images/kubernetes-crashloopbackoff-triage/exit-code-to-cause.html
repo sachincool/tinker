@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#e6ddcc;display:flex;justify-content:center;padding:48px;font-family:ui-monospace,'SF Mono',Menlo,monospace}
+.fig{width:1000px;background:#1c1f24;border:1px solid #34343a;border-radius:10px;overflow:hidden;box-shadow:0 1px 0 #cfc4b0}
+.bar{background:#2a2d33;padding:11px 16px;display:flex;align-items:center;gap:8px}
+.dot{width:12px;height:12px;border-radius:50%}
+.tt{color:#8a8f98;font-size:12px;margin-left:12px}
+.body{padding:22px 26px 26px;font-size:13px;line-height:1.65;color:#c8ccd2;white-space:pre;overflow-x:auto}
+.p{color:#7fb069}
+.cmd{color:#eef0f2}
+.o{color:#9aa0a8}
+.rust{color:#e8795a}
+.amber{color:#e8a04a}
+.cmt{color:#6a7078}
+.ns{color:#6fa8c7}
+</style></head><body>
+<div class="fig">
+<div class="bar"><span class="dot" style="background:#e06c5a"></span><span class="dot" style="background:#e3b341"></span><span class="dot" style="background:#57a75b"></span><span class="tt">the symptom, then the diagnosis</span></div>
+<div class="body"><span class="p">$</span> <span class="cmd">kubectl get pods</span>
+<span class="o">NAME                    READY   STATUS             RESTARTS   AGE</span>
+<span class="o">api-7f4b9c6d8f-9m2tq    0/1     </span><span class="amber">CrashLoopBackOff</span><span class="o">   6          8m</span>
+
+<span class="p">$</span> <span class="cmd">kubectl describe pod api-7f4b9c6d8f-9m2tq</span>
+<span class="o">    State:          Waiting</span>
+<span class="o">      Reason:       </span><span class="amber">CrashLoopBackOff</span>
+<span class="o">    Last State:     Terminated</span>
+<span class="o">      Reason:       </span><span class="rust">OOMKilled</span>
+<span class="o">      Exit Code:    </span><span class="rust">137</span>
+<span class="o">      Started:      Tue, 12 Aug 2026 09:14:22 +0530</span>
+<span class="o">      Finished:     Tue, 12 Aug 2026 09:14:51 +0530</span>
+<span class="o">    Restart Count:  6</span>
+
+<span class="cmt">  # exit code + reason             -&gt;  cause</span>
+<span class="cmt">  # </span><span class="ns">1 or 2</span><span class="cmt">, log has output         -&gt;  application error. read the log.</span>
+<span class="cmt">  # </span><span class="rust">137, OOMKilled</span><span class="cmt">                 -&gt;  memory limit. compare Started vs Finished.</span>
+<span class="cmt">  # </span><span class="ns">137, Error</span><span class="cmt"> + probe failure     -&gt;  liveness probe killed it. add a startupProbe.</span>
+<span class="cmt">  # </span><span class="ns">126, 127, StartError</span><span class="cmt">           -&gt;  process never launched. read events, inspect image.</span>
+<span class="cmt">  # </span><span class="ns">0</span><span class="cmt">                              -&gt;  wrong workload type. this wants to be a Job.</span>
+
+<span class="cmt">  # CrashLoopBackOff is the wait, not the failure. Reason and Exit Code are the diagnosis.</span></div>
+</div>
+</body></html>

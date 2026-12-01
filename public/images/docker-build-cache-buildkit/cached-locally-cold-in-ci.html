@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#e6ddcc;display:flex;justify-content:center;padding:48px;font-family:ui-monospace,'SF Mono',Menlo,monospace}
+.fig{width:1000px;background:#1c1f24;border:1px solid #34343a;border-radius:10px;overflow:hidden;box-shadow:0 1px 0 #cfc4b0}
+.bar{background:#2a2d33;padding:11px 16px;display:flex;align-items:center;gap:8px}
+.dot{width:12px;height:12px;border-radius:50%}
+.tt{color:#8a8f98;font-size:12px;margin-left:12px}
+.body{padding:22px 26px 26px;font-size:13px;line-height:1.65;color:#c8ccd2;white-space:pre;overflow-x:auto}
+.p{color:#7fb069}
+.cmd{color:#eef0f2}
+.o{color:#9aa0a8}
+.rust{color:#e8795a}
+.amber{color:#e8a04a}
+.cmt{color:#6a7078}
+.ns{color:#6fa8c7}
+</style></head><body>
+<div class="fig">
+  <div class="bar"><span class="dot" style="background:#e06c5a"></span><span class="dot" style="background:#e3b341"></span><span class="dot" style="background:#57a75b"></span><span class="tt">same Dockerfile, two machines</span></div>
+<div class="body"><span class="ns">laptop</span> <span class="p">$</span> <span class="cmd">docker buildx build --progress=plain .</span>
+<span class="o">#8 [3/5] RUN --mount=type=cache,target=/root/.npm npm ci</span>
+<span class="p">#8 CACHED</span>
+<span class="o">#9 [4/5] COPY . .</span>
+<span class="o">#9 DONE 0.2s</span>
+
+<span class="ns">ci-runner</span> <span class="p">$</span> <span class="cmd">docker buildx build --progress=plain .</span>       <span class="cmt"># fresh machine, empty layer store</span>
+<span class="o">#8 [3/5] RUN --mount=type=cache,target=/root/.npm npm ci</span>
+<span class="rust">#8 DONE 47.3s</span>
+<span class="o">#9 [4/5] COPY . .</span>
+<span class="o">#9 DONE 0.2s</span>
+
+<span class="ns">ci-runner</span> <span class="p">$</span> <span class="cmd">docker buildx build --progress=plain <span class="amber">--cache-from type=registry,ref=ghcr.io/example/api:buildcache</span> .</span>
+<span class="o">#8 [3/5] RUN --mount=type=cache,target=/root/.npm npm ci</span>
+<span class="p">#8 CACHED</span>
+<span class="o">#9 [4/5] COPY . .</span>
+<span class="o">#9 DONE 0.2s</span>
+
+<span class="cmt">  # nothing is wrong with the Dockerfile. the cache lives in the local layer store, and the runner doesn't have one.</span>
+<span class="cmt">  # every CI build is a first build until the cache is </span><span class="amber">exported</span><span class="cmt"> (cache-to, mode=max) and </span><span class="amber">imported</span><span class="cmt"> on the next run.</span></div>
+</div>
+</body></html>

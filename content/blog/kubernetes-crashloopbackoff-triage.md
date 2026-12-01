@@ -22,6 +22,10 @@ A pod in `CrashLoopBackOff` tells you almost nothing. It is the waiting state, n
 
 Two commands narrow it to one of five causes before you open the application logs. `kubectl describe pod` gives you the last termination reason and exit code, and `kubectl logs --previous` gives you what the dead instance printed. Everything below is a way of reading those two outputs.
 
+![A dark terminal screenshot with two commands. The first, kubectl get pods, shows pod api-7f4b9c6d8f-9m2tq at 0/1 ready, status CrashLoopBackOff, 6 restarts, age 8m. The second, kubectl describe pod api-7f4b9c6d8f-9m2tq, shows State: Waiting, Reason: CrashLoopBackOff; Last State: Terminated, Reason: OOMKilled, Exit Code: 137, Started: Tue, 12 Aug 2026 09:14:22 +0530, Finished: Tue, 12 Aug 2026 09:14:51 +0530, Restart Count: 6. Below it a comment table maps exit code and reason to cause: 1 or 2 with log output means application error, read the log; 137 OOMKilled means memory limit, compare Started vs Finished; 137 Error plus a probe failure means the liveness probe killed it, add a startupProbe; 126, 127 or StartError means the process never launched, read events and inspect the image; 0 means wrong workload type, this wants to be a Job. A final comment reads: CrashLoopBackOff is the wait, not the failure. Reason and Exit Code are the diagnosis.](/images/kubernetes-crashloopbackoff-triage/exit-code-to-cause.png)
+
+*Fig. 1 · the status column says CrashLoopBackOff and nothing else. describe says OOMKilled and 137, and that pair is already one of the five causes. The table under it is the whole post in six lines.*
+
 ## the two commands, in order
 
 Start with describe, because the exit code does most of the classification work:

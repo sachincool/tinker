@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#e6ddcc;display:flex;justify-content:center;padding:48px;font-family:ui-monospace,'SF Mono',Menlo,monospace}
+.fig{width:1000px;background:#1c1f24;border:1px solid #34343a;border-radius:10px;overflow:hidden;box-shadow:0 1px 0 #cfc4b0}
+.bar{background:#2a2d33;padding:11px 16px;display:flex;align-items:center;gap:8px}
+.dot{width:12px;height:12px;border-radius:50%}
+.tt{color:#8a8f98;font-size:12px;margin-left:12px}
+.body{padding:22px 26px 26px;font-size:13px;line-height:1.65;color:#c8ccd2;white-space:pre;overflow-x:auto}
+.k{color:#9aa0a8}
+.v{color:#eef0f2}
+.p{color:#7fb069}
+.rust{color:#e8795a}
+.amber{color:#e8a04a}
+.cmt{color:#6a7078}
+.ns{color:#6fa8c7}
+.hd{color:#8a8f98}
+</style></head><body>
+<div class="fig">
+  <div class="bar"><span class="dot" style="background:#e06c5a"></span><span class="dot" style="background:#e3b341"></span><span class="dot" style="background:#57a75b"></span><span class="tt">alerts.yml: what should wake someone up?</span></div>
+<div class="body"><span class="hd"># ── paging on a cause ─────────────────────────────────────────────────────────────────────────</span>
+<span class="k">- alert:</span> <span class="v">HighCPUOnNode</span>
+<span class="k">  labels:</span>
+<span class="k">    severity:</span> <span class="rust">page</span>            <span class="cmt"># fires. CPU at </span><span class="rust">85%</span><span class="cmt">. nothing is wrong. acked, forgotten. again.</span>
+
+<span class="hd"># ── paging on the symptom ─────────────────────────────────────────────────────────────────────</span>
+<span class="k">- alert:</span> <span class="v">ErrorBudgetBurnFast</span>
+<span class="k">  expr:</span> |
+    <span class="ns">job:slo_errors_per_request:ratio_rate1h</span>{job="api"} &gt; (<span class="amber">14.4</span> * 0.001)   <span class="cmt"># long window: big enough to page</span>
+      and
+    <span class="ns">job:slo_errors_per_request:ratio_rate5m</span>{job="api"} &gt; (<span class="amber">14.4</span> * 0.001)   <span class="cmt"># short window: still happening</span>
+<span class="k">  labels:</span>
+<span class="k">    severity:</span> <span class="p">page</span>
+<span class="k">  annotations:</span>
+<span class="k">    summary:</span> <span class="v">"api is burning error budget 14.4x (2% of the month in an hour)"</span>
+
+<span class="cmt">  # SLO 99.9% over 30 days → 0.1% error budget. burn rate 14.4 spends it in roughly 50 hours.</span>
+<span class="cmt">  # both windows must be over the line, so it pages once and </span><span class="p">stops when the incident does</span><span class="cmt">.</span>
+<span class="cmt">  # HighCPUOnNode stays, as a dashboard or a </span><span class="amber">ticket</span><span class="cmt">. it just stops paging.</span></div>
+</div>
+</body></html>

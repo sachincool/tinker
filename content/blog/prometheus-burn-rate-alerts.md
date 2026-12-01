@@ -22,6 +22,10 @@ The alert I have silenced the most times in my life is `HighCPUOnNode`. It fires
 
 The problem is not the threshold. It is that CPU is a cause, and nobody is paid to care about causes at 3am. What matters is whether the service is failing its users fast enough to matter. Burn-rate alerting measures exactly that: how quickly you are spending the error budget the SLO gives you, with a short second window so the page stops when the incident does.
 
+![A dark terminal-style view of an alerts.yml file with two sections. The first, headed paging on a cause, defines alert HighCPUOnNode with severity page, and a comment reading: fires. CPU at 85%. nothing is wrong. acked, forgotten. again. The second, headed paging on the symptom, defines alert ErrorBudgetBurnFast with the expression job:slo_errors_per_request:ratio_rate1h{job="api"} > (14.4 * 0.001), commented long window: big enough to page, and job:slo_errors_per_request:ratio_rate5m{job="api"} > (14.4 * 0.001), commented short window: still happening, with severity page and the summary "api is burning error budget 14.4x (2% of the month in an hour)". Comments at the bottom read: SLO 99.9% over 30 days gives a 0.1% error budget, and burn rate 14.4 spends it in roughly 50 hours; both windows must be over the line, so it pages once and stops when the incident does; HighCPUOnNode stays, as a dashboard or a ticket, it just stops paging.](/images/prometheus-burn-rate-alerts/cause-vs-symptom-alerts.png)
+
+*Fig. 1 · same pager, two questions. The top one asks whether a node is busy, which nobody can act on at 3am. The bottom one asks whether users are failing fast enough to blow the month's budget, and asks it over two windows, so it goes quiet when the incident ends.*
+
 ## the budget, in one line of PromQL
 
 An SLO of 99.9% availability over 30 days gives you a 0.1% error budget. That is the entire quantity being managed. Every alert below is a statement about the rate at which it is being spent.

@@ -22,6 +22,10 @@ The build is quick on your laptop and slow in CI, and the Dockerfile is identica
 
 Fixing it is two separate jobs. Make the cache work at all, which is about instruction order and what enters the build context, and then make the cache survive the runner, which is about exporting it somewhere that outlives the job. The first job also speeds up your laptop. The second only matters in CI.
 
+![A dark terminal screenshot titled "same Dockerfile, two machines" showing three runs of docker buildx build --progress=plain. On the laptop, step #8 (3/5) RUN --mount=type=cache,target=/root/.npm npm ci reports CACHED, and step #9 (4/5) COPY . . reports DONE 0.2s. On a CI runner, commented "fresh machine, empty layer store", the same npm ci step reports DONE 47.3s, highlighted in red, and COPY . . reports DONE 0.2s. On a second CI run with --cache-from type=registry,ref=ghcr.io/example/api:buildcache, highlighted in amber, the npm ci step reports CACHED again and COPY . . reports DONE 0.2s. Comments at the bottom read: nothing is wrong with the Dockerfile, the cache lives in the local layer store and the runner doesn't have one; every CI build is a first build until the cache is exported (cache-to, mode=max) and imported on the next run.](/images/docker-build-cache-buildkit/cached-locally-cold-in-ci.png)
+
+*Fig. 1 · the same Dockerfile, three times. The laptop reuses the install layer, the runner reinstalls everything because its layer store is empty, and the moment the runner imports an exported cache the install is CACHED again. The 47.3s is illustrative; the shape is not.*
+
 ## what actually invalidates a layer
 
 BuildKit keys each instruction on its inputs. For `RUN`, the input is the command string plus the state of everything before it. For `COPY` and `ADD`, the input is the contents and metadata of the files being copied.
