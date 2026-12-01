@@ -6,8 +6,6 @@ import { Header } from '@/components/blog/header'
 import { Footer } from '@/components/layout/footer'
 import { Toaster } from '@/components/ui/sonner'
 import { ClientExtras } from '@/components/layout/client-extras'
-import { Analytics } from '@vercel/analytics/react'
-import { SpeedInsights } from '@vercel/speed-insights/next'
 import { siteConfig, getCurrentDomain } from '@/lib/site-config'
 import { TilCountProvider } from '@/components/providers/til-count-provider'
 import { getAllPosts } from '@/lib/posts'
@@ -194,8 +192,6 @@ export default async function RootLayout({
             </div>
             <ClientExtras />
             <Toaster />
-            <Analytics />
-            <SpeedInsights />
           </TilCountProvider>
         </ThemeProvider>
       </body>

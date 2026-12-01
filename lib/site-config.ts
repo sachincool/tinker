@@ -20,9 +20,8 @@ function getSiteUrl(): string {
     return process.env.NEXT_PUBLIC_SITE_URL;
   }
 
-  // On Vercel (any environment), pin canonical to production domain to avoid
-  // preview URLs becoming canonical for harshit.cloud / tinker.expert.
-  if (process.env.VERCEL) {
+  // Production builds (Dokploy) pin canonicals to the production domain, never localhost.
+  if (process.env.NODE_ENV === 'production') {
     return PRODUCTION_SITE_URL;
   }
 
@@ -69,7 +68,7 @@ export function getCurrentDomain(hostname?: string): string {
     return process.env.NEXT_PUBLIC_SITE_URL;
   }
 
-  if (process.env.VERCEL) {
+  if (process.env.NODE_ENV === 'production') {
     return PRODUCTION_SITE_URL;
   }
 
