@@ -19,11 +19,11 @@ export function middleware(request: NextRequest) {
     );
   }
 
-  // Redirect www to apex — www serves identical pages with host-derived
-  // canonicals, which Google flags as duplicates of harshit.cloud
-  if (hostname === 'www.harshit.cloud') {
+  // Redirect www to its own apex — www serves identical pages with host-derived
+  // canonicals, which Google flags as duplicates
+  if (hostname === 'www.harshit.cloud' || hostname === 'www.tinker.expert') {
     const url = request.nextUrl.clone();
-    url.host = 'harshit.cloud';
+    url.host = hostname.slice('www.'.length);
     url.port = ''; // self-hosted: nextUrl carries the container port (3000)
     return NextResponse.redirect(url, 301);
   }

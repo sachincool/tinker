@@ -10,6 +10,7 @@ import { siteConfig, getCurrentDomain } from '@/lib/site-config'
 import { TilCountProvider } from '@/components/providers/til-count-provider'
 import { getAllPosts } from '@/lib/posts'
 import { headers } from 'next/headers'
+import Script from 'next/script'
 
 const sans = Geist({
   subsets: ['latin'],
@@ -97,7 +98,8 @@ export default async function RootLayout({
 }) {
   const tilCount = getAllPosts('til').length;
   const headersList = await headers();
-  const baseUrl = getCurrentDomain(headersList.get('host') || '');
+  const host = headersList.get('host') || '';
+  const baseUrl = getCurrentDomain(host);
 
   return (
     <html lang="en" suppressHydrationWarning className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
@@ -194,6 +196,15 @@ export default async function RootLayout({
             <Toaster />
           </TilCountProvider>
         </ThemeProvider>
+        {/* Raw host, not baseUrl: the onion mirror resolves to harshit.cloud and must stay untracked */}
+        {host === 'harshit.cloud' && (
+          <>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${siteConfig.gaId}`} strategy="afterInteractive" />
+            <Script id="ga4" strategy="afterInteractive">
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${siteConfig.gaId}');`}
+            </Script>
+          </>
+        )}
       </body>
     </html>
   )
